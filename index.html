@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎤 Rostrum Speech Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .animate-bounce { animation: bounce 1s infinite; }
+        .animate-spin { animation: spin 1s linear infinite; }
+        .animate-pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(-25%); animation-timing-function: cubic-bezier(0.8,0,1,1); }
+            50% { transform: none; animation-timing-function: cubic-bezier(0,0,0.2,1); }
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        @keyframes pulse {
+            50% { opacity: .5; }
+        }
+        .bg-clip-text {
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .backdrop-blur-sm {
+            backdrop-filter: blur(4px);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50">
+    <div class="p-4">
+        <div class="max-w-4xl mx-auto">
+            <!-- Header -->
+            <div class="text-center mb-8 relative">
+                <div class="absolute inset-0 bg-gradient-to-r from-purple-600 to-pink-600 opacity-10 rounded-3xl blur-3xl"></div>
+                <div class="relative">
+                    <h1 class="text-5xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent mb-3">
+                        🎤 Rostrum Speech Generator
+                    </h1>
+                    <p class="text-gray-600 text-lg">
+                        Generate engaging speech topics for practice
+                    </p>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 p-6 mb-8">
+                <div class="flex flex-col sm:flex-row gap-4 items-center justify-between">
+                    <!-- Category Selection -->
+                    <div class="flex-1 w-full sm:w-auto">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            Topic Category
+                        </label>
+                        <select id="categorySelect" class="w-full p-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent bg-white/50 backdrop-blur-sm transition-all">
+                            <option value="all">🌟 All Categories</option>
+                            <option value="famous">Famous Sayings</option>
+                            <option value="phrases">Random Phrases</option>
+                            <option value="threewords">Three Words</option>
+                            <option value="humorous">Humorous</option>
+                            <option value="topical">Current Topics</option>
+                            <option value="debate">Debate Topics</option>
+                        </select>
+                    </div>
+
+                    <!-- Sound Toggle -->
+                    <div class="flex flex-col items-center gap-2">
+                        <label class="text-sm font-semibold text-gray-700">
+                            Sound
+                        </label>
+                        <button id="soundToggle" class="p-3 rounded-xl transition-all bg-green-500 text-white">
+                            <i data-lucide="volume-2" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+
+                    <!-- Session Stats -->
+                    <div id="sessionStats" class="flex flex-col items-center gap-2 hidden">
+                        <label class="text-sm font-semibold text-gray-700">
+                            Completed
+                        </label>
+                        <div class="flex items-center gap-2 bg-yellow-100 px-4 py-3 rounded-xl border border-yellow-200">
+                            <i data-lucide="award" class="w-5 h-5 text-yellow-600"></i>
+                            <span id="speechCount" class="font-bold text-yellow-800">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category Pills -->
+            <div class="flex flex-wrap gap-3 mb-8 justify-center" id="categoryPills">
+                <button data-category="all" class="category-pill px-6 py-3 rounded-full transition-all transform hover:scale-105 bg-gradient-to-r from-gray-700 to-gray-900 text-white shadow-lg">
+                    <span class="font-medium">All Categories</span>
+                </button>
+                <button data-category="famous" class="category-pill px-6 py-3 rounded-full transition-all transform hover:scale-105 flex items-center gap-2 bg-white/70 backdrop-blur-sm text-gray-700 hover:bg-white border-2 border-gray-200">
+                    <i data-lucide="quote" class="w-4 h-4"></i>
+                    <span class="font-medium">Famous Sayings</span>
+                </button>
+                <button data-category="phrases" class="category-pill px-6 py-3 rounded-full transition-all transform hover:scale-105 flex items-center gap-2 bg-white/70 backdrop-blur-sm text-gray-700 hover:bg-white border-2 border-gray-200">
+                    <i data-lucide="shuffle" class="w-4 h-4"></i>
+                    <span class="font-medium">Random Phrases</span>
+                </button>
+                <button data-category="threewords" class="category-pill px-6 py-3 rounded-full transition-all transform hover:scale-105 flex items-center gap-2 bg-white/70 backdrop-blur-sm text-gray-700 hover:bg-white border-2 border-gray-200">
+                    <i data-lucide="target" class="w-4 h-4"></i>
+                    <span class="font-medium">Three Words</span>
+                </button>
+                <button data-category="humorous" class="category-pill px-6 py-3 rounded-full transition-all transform hover:scale-105 flex items-center gap-2 bg-white/70 backdrop-blur-sm text-gray-700 hover:bg-white border-2 border-gray-200">
+                    <i data-lucide="smile" class="w-4 h-4"></i>
+                    <span class="font-medium">Humorous</span>
+                </button>
+                <button data-category="topical" class="category-pill px-6 py-3 rounded-full transition-all transform hover:scale-105 flex items-center gap-2 bg-white/70 backdrop-blur-sm text-gray-700 hover:bg-white border-2 border-gray-200">
+                    <i data-lucide="zap" class="w-4 h-4"></i>
+                    <span class="font-medium">Current Topics</span>
+                </button>
+                <button data-category="debate" class="category-pill px-6 py-3 rounded-full transition-all transform hover:scale-105 flex items-center gap-2 bg-white/70 backdrop-blur-sm text-gray-700 hover:bg-white border-2 border-gray-200">
+                    <i data-lucide="target" class="w-4 h-4"></i>
+                    <span class="font-medium">Debate Topics</span>
+                </button>
+            </div>
+
+            <!-- Topic Display -->
+            <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 p-10 mb-8">
+                <div class="text-center" id="topicDisplay">
+                    <div class="text-gray-500 space-y-4">
+                        <div class="text-8xl animate-bounce">🎲</div>
+                        <p class="text-xl font-medium">Ready to discover your next great topic?</p>
+                        <p class="text-gray-400">Click "Generate Topic" to get started!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap gap-4 justify-center mb-8">
+                <button id="generateBtn" class="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-10 py-4 rounded-2xl font-bold transition-all flex items-center gap-3 shadow-lg transform hover:scale-105 hover:shadow-xl">
+                    <i data-lucide="shuffle" class="w-5 h-5"></i>
+                    Generate Topic
+                </button>
+
+                <button id="completeBtn" class="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white px-10 py-4 rounded-2xl font-bold transition-all flex items-center gap-3 shadow-lg transform hover:scale-105 hover:shadow-xl hidden">
+                    <i data-lucide="award" class="w-5 h-5"></i>
+                    Mark Completed
+                </button>
+
+                <button id="resetBtn" class="bg-gradient-to-r from-gray-500 to-gray-700 hover:from-gray-600 hover:to-gray-800 text-white px-10 py-4 rounded-2xl font-bold transition-all flex items-center gap-3 shadow-lg transform hover:scale-105 hover:shadow-xl">
+                    <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                    Reset Session
+                </button>
+            </div>
+
+            <!-- Topic Pool Stats -->
+            <div class="text-center space-y-3">
+                <div class="flex justify-center gap-6 text-sm">
+                    <div class="bg-white/70 backdrop-blur-sm px-4 py-2 rounded-full border border-white/20">
+                        <span class="font-medium text-gray-700">Topics used: </span>
+                        <span id="usedCount" class="font-bold text-purple-600">0</span>
+                    </div>
+                    <div class="bg-white/70 backdrop-blur-sm px-4 py-2 rounded-full border border-white/20">
+                        <span class="font-medium text-gray-700">Available: </span>
+                        <span id="availableCount" class="font-bold text-green-600">0</span>
+                    </div>
+                </div>
+                
+                <div id="allUsedMessage" class="bg-gradient-to-r from-yellow-100 to-yellow-200 border border-yellow-300 px-4 py-2 rounded-full text-yellow-800 font-medium inline-block hidden">
+                    🎉 All topics used! Next generation will reset the pool.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let currentTopic = '';
+        let selectedCategory = 'all';
+        let isSpinning = false;
+        let usedTopics = [];
+        let soundEnabled = true;
+        let sessionStats = { totalSpeeches: 0 };
+        let audioContext = null;
+
+        // Topic categories
+        const categories = {
+            famous: {
+                name: "Famous Sayings",
+                color: "bg-gradient-to-r from-purple-500 to-pink-500",
+                topics: [
+                    "Actions speak louder than words",
+                    "The early bird catches the worm",
+                    "When life gives you lemons, make lemonade",
+                    "Rome wasn't built in a day",
+                    "A picture is worth a thousand words",
+                    "Don't judge a book by its cover",
+                    "The pen is mightier than the sword",
+                    "All that glitters is not gold",
+                    "Better late than never",
+                    "Fortune favors the bold",
+                    "Knowledge is power",
+                    "Practice makes perfect",
+                    "Time heals all wounds",
+                    "Where there's a will, there's a way",
+                    "You can't have your cake and eat it too",
+                    "The grass is always greener on the other side",
+                    "A bird in the hand is worth two in the bush",
+                    "Don't put all your eggs in one basket",
+                    "Good things come to those who wait",
+                    "Honesty is the best policy",
+                    "If at first you don't succeed, try try again",
+                    "Laughter is the best medicine",
+                    "Money can't buy happiness",
+                    "Necessity is the mother of invention",
+                    "The apple doesn't fall far from the tree",
+                    "Two wrongs don't make a right",
+                    "When in Rome, do as the Romans do",
+                    "You reap what you sow",
+                    "The road to hell is paved with good intentions",
+                    "Beauty is in the eye of the beholder"
+                ]
+            },
+            phrases: {
+                name: "Random Phrases",
+                color: "bg-gradient-to-r from-blue-500 to-cyan-500",
+                topics: [
+                    "The art of digital detox",
+                    "Midnight conversations with strangers",
+                    "The last bookstore on Earth",
+                    "Dancing in the rain",
+                    "The sound of silence",
+                    "Backwards day adventures",
+                    "The color of music",
+                    "Invisible bridges",
+                    "The weight of words",
+                    "Capturing lightning",
+                    "The language of flowers",
+                    "Tomorrow's yesterday",
+                    "The taste of memories",
+                    "Whispers in the wind",
+                    "The rhythm of life",
+                    "Painting with shadows",
+                    "The architecture of dreams",
+                    "Collecting lost moments",
+                    "The grammar of kindness",
+                    "Singing to the stars",
+                    "The geography of imagination",
+                    "Weaving sunlight",
+                    "The mathematics of joy",
+                    "Swimming through clouds",
+                    "The philosophy of puddles",
+                    "Building castles in conversations",
+                    "The chemistry of laughter",
+                    "Mapping the unmappable",
+                    "The archaeology of smiles",
+                    "Translating silence into stories"
+                ]
+            },
+            threewords: {
+                name: "Three Words",
+                color: "bg-gradient-to-r from-green-500 to-emerald-500",
+                topics: [
+                    "Coffee, Dreams, Monday",
+                    "Ocean, Secrets, Lighthouse",
+                    "Robot, Friendship, Garden",
+                    "Music, Time, Travel",
+                    "Books, Magic, Wisdom",
+                    "Stars, Adventure, Hope",
+                    "Kitchen, Chaos, Love",
+                    "Mountain, Journey, Discovery",
+                    "Art, Emotion, Expression",
+                    "Technology, Human, Connection",
+                    "Nature, Healing, Peace",
+                    "Stories, Legacy, Future",
+                    "Creativity, Courage, Change",
+                    "Laughter, Medicine, Joy",
+                    "Questions, Answers, Growth",
+                    "Fire, Memory, Dancing",
+                    "Window, Promise, Rain",
+                    "Midnight, Courage, Letter",
+                    "Butterfly, Revolution, Silence",
+                    "Mirror, Truth, Shadows",
+                    "Candle, Whisper, Storm",
+                    "Bridge, Sunset, Forgiveness",
+                    "Compass, Lost, Found",
+                    "Thread, Story, Weaving",
+                    "Puzzle, Heart, Completing",
+                    "Key, Door, Mystery",
+                    "Wings, Freedom, Sky",
+                    "Clock, Moment, Eternity",
+                    "Seed, Growth, Possibility",
+                    "Echo, Voice, Distance"
+                ]
+            },
+            humorous: {
+                name: "Humorous",
+                color: "bg-gradient-to-r from-yellow-400 to-orange-500",
+                topics: [
+                    "Why socks disappear in the laundry",
+                    "If animals could text",
+                    "The secret life of houseplants",
+                    "Explaining the internet to a medieval knight",
+                    "Why cats think they're royalty",
+                    "The adventures of a GPS with no sense of direction",
+                    "If food could talk back",
+                    "The daily struggles of a superhero's cape",
+                    "Why Monday mornings should be optional",
+                    "The conspiracy of alarm clocks",
+                    "If furniture had feelings",
+                    "The diary of a procrastinator",
+                    "Why umbrellas have trust issues",
+                    "The secret society of lost keys",
+                    "If mirrors could gossip",
+                    "The emotional life of traffic lights",
+                    "Why elevators are terrible at small talk",
+                    "If shoes could rate their owners",
+                    "The untold story of forgotten passwords",
+                    "Why refrigerators hoard leftovers",
+                    "The psychology of self-checkout machines",
+                    "If Wi-Fi signals could complain",
+                    "The secret meetings of TV remote controls",
+                    "Why autocorrect has trust issues",
+                    "The hidden drama of parking spaces",
+                    "If batteries could unionize",
+                    "The love life of garden gnomes",
+                    "Why staplers are always missing",
+                    "The philosophical musings of rubber ducks",
+                    "If escalators could get dizzy"
+                ]
+            },
+            topical: {
+                name: "Current Topics",
+                color: "bg-gradient-to-r from-red-500 to-rose-500",
+                topics: [
+                    "The future of remote work",
+                    "Social media's impact on society",
+                    "Climate change solutions",
+                    "Artificial intelligence in daily life",
+                    "The value of mental health awareness",
+                    "Electric vehicles revolution",
+                    "Digital privacy concerns",
+                    "The gig economy phenomenon",
+                    "Sustainable living practices",
+                    "Virtual reality's potential",
+                    "The importance of digital literacy",
+                    "Renewable energy adoption",
+                    "Online learning effectiveness",
+                    "The role of influencers",
+                    "Smart city development",
+                    "Cryptocurrency and the future of money",
+                    "Space exploration and commercial spaceflight",
+                    "The rise of plant-based diets",
+                    "Telemedicine and healthcare technology",
+                    "The impact of streaming on entertainment",
+                    "Cybersecurity in the digital age",
+                    "The sharing economy revolution",
+                    "Automation and the future of jobs",
+                    "Gene editing and bioethics",
+                    "The metaverse and digital worlds",
+                    "Plastic pollution solutions",
+                    "The future of transportation",
+                    "Digital nomadism and location independence",
+                    "The role of big tech in society",
+                    "Mindfulness in a connected world"
+                ]
+            },
+            debate: {
+                name: "Debate Topics",
+                color: "bg-gradient-to-r from-indigo-500 to-purple-600",
+                topics: [
+                    "Should homework be banned?",
+                    "Is technology making us antisocial?",
+                    "Should voting be mandatory?",
+                    "Is failure essential for success?",
+                    "Should schools teach life skills?",
+                    "Is privacy dead in the digital age?",
+                    "Should we colonize Mars?",
+                    "Is talent more important than hard work?",
+                    "Should there be a universal basic income?",
+                    "Is social media doing more harm than good?",
+                    "Should we have a four-day work week?",
+                    "Is traditional education outdated?",
+                    "Should we ban single-use plastics?",
+                    "Is artificial intelligence a threat?",
+                    "Should we limit screen time for children?",
+                    "Should celebrities stay out of politics?",
+                    "Is cancel culture beneficial or harmful?",
+                    "Should we tax robots that replace human workers?",
+                    "Is space exploration worth the cost?",
+                    "Should genetic enhancement be allowed?",
+                    "Is competitive grading harmful to students?",
+                    "Should we have age limits for political office?",
+                    "Is human cloning ever acceptable?",
+                    "Should we ban beauty pageants?",
+                    "Is online education as effective as in-person?",
+                    "Should we regulate artificial intelligence development?",
+                    "Is nuclear energy the solution to climate change?",
+                    "Should we have term limits for politicians?",
+                    "Is it ethical to edit human genes?",
+                    "Should we prioritize Mars colonization over Earth's problems?"
+                ]
+            }
+        };
+
+        // Audio functions
+        function initAudioContext() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            return audioContext;
+        }
+
+        function playTone(frequency, duration, type = 'sine') {
+            if (!soundEnabled) return;
+            
+            const ctx = initAudioContext();
+            const oscillator = ctx.createOscillator();
+            const gainNode = ctx.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(ctx.destination);
+            
+            oscillator.frequency.value = frequency;
+            oscillator.type = type;
+            
+            gainNode.gain.setValueAtTime(0.3, ctx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
+            
+            oscillator.start(ctx.currentTime);
+            oscillator.stop(ctx.currentTime + duration);
+        }
+
+        // Utility functions
+        function getAllTopics() {
+            const allTopics = [];
+            Object.values(categories).forEach(category => {
+                allTopics.push(...category.topics);
+            });
+            return allTopics;
+        }
+
+        function getTopicPool() {
+            if (selectedCategory === 'all') {
+                return getAllTopics();
+            }
+            return categories[selectedCategory]?.topics || [];
+        }
+
+        function updateStats() {
+            const topicPool = getTopicPool();
+            document.getElementById('usedCount').textContent = usedTopics.length;
+            document.getElementById('availableCount').textContent = topicPool.length - usedTopics.length;
+            
+            const allUsedMessage = document.getElementById('allUsedMessage');
+            if (usedTopics.length === topicPool.length) {
+                allUsedMessage.classList.remove('hidden');
+            } else {
+                allUsedMessage.classList.add('hidden');
+            }
+        }
+
+        function updateCategoryPills() {
+            const pills = document.querySelectorAll('.category-pill');
+            pills.forEach(pill => {
+                const category = pill.getAttribute('data-category');
+                if (category === selectedCategory) {
+                    pill.className = 'category-pill px-6 py-3 rounded-full transition-all transform hover:scale-105 flex items-center gap-2';
+                    if (category === 'all') {
+                        pill.className += ' bg-gradient-to-r from-gray-700 to-gray-900 text-white shadow-lg';
+                    } else {
+                        pill.className += ' ' + categories[category].color + ' text-white shadow-lg';
+                    }
+                } else {
+                    pill.className = 'category-pill px-6 py-3 rounded-full transition-all transform hover:scale-105 flex items-center gap-2 bg-white/70 backdrop-blur-sm text-gray-700 hover:bg-white border-2 border-gray-200';
+                }
+            });
+        }
+
+        function showSpinning() {
+            const display = document.getElementById('topicDisplay');
+            display.innerHTML = `
+                <div class="flex flex-col items-center">
+                    <div class="relative">
+                        <div class="animate-spin rounded-full h-20 w-20 border-4 border-purple-500 border-t-transparent mb-6"></div>
+                        <div class="absolute inset-0 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 opacity-20 animate-pulse"></div>
+                    </div>
+                    <p class="text-gray-600 text-lg font-medium">Generating your perfect topic...</p>
+                    <div class="mt-2 flex gap-1">
+                        <div class="w-2 h-2 bg-purple-500 rounded-full animate-bounce"></div>
+                        <div class="w-2 h-2 bg-purple-500 rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
+                        <div class="w-2 h-2 bg-purple-500 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showTopic(topic) {
+            const display = document.getElementById('topicDisplay');
+            display.innerHTML = `
+                <div class="space-y-6">
+                    <h2 class="text-2xl font-bold text-gray-800">
+                        Your Speech Topic:
+                    </h2>
+                    <div class="relative">
+                        <div class="absolute inset-0 bg-gradient-to-r from-purple-600 to-pink-600 rounded-2xl blur opacity-30 animate-pulse"></div>
+                        <div class="relative bg-gradient-to-r from-purple-600 via-purple-700 to-pink-600 text-white p-8 rounded-2xl shadow-2xl transform hover:scale-105 transition-all duration-300">
+                            <div class="text-2xl font-bold leading-relaxed">
+                                "${topic}"
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('completeBtn').classList.remove('hidden');
+        }
+
+        function showEmptyState() {
+            const display = document.getElementById('topicDisplay');
+            display.innerHTML = `
+                <div class="text-gray-500 space-y-4">
+                    <div class="text-8xl animate-bounce">🎲</div>
+                    <p class="text-xl font-medium">Ready to discover your next great topic?</p>
+                    <p class="text-gray-400">Click "Generate Topic" to get started!</p>
+                </div>
+            `;
+            document.getElementById('completeBtn').classList.add('hidden');
+        }
+
+        function generateTopic() {
+            if (isSpinning) return;
+            
+            isSpinning = true;
+            document.getElementById('generateBtn').disabled = true;
+            document.getElementById('generateBtn').innerHTML = '<i data-lucide="shuffle" class="w-5 h-5"></i> Generating...';
+            
+            showSpinning();
+            
+            // Play generation sound
+            if (soundEnabled) {
+                playTone(600, 0.1);
+            }
+            
+            setTimeout(() => {
+                const topicPool = getTopicPool();
+                const availableTopics = topicPool.filter(topic => !usedTopics.includes(topic));
+                
+                let randomTopic;
+                if (availableTopics.length === 0) {
+                    usedTopics = [];
+                    randomTopic = topicPool[Math.floor(Math.random() * topicPool.length)];
+                    usedTopics = [randomTopic];
+                } else {
+                    randomTopic = availableTopics[Math.floor(Math.random() * availableTopics.length)];
+                    usedTopics.push(randomTopic);
+                }
+                
+                currentTopic = randomTopic;
+                showTopic(randomTopic);
+                updateStats();
+                
+                isSpinning = false;
+                document.getElementById('generateBtn').disabled = false;
+                document.getElementById('generateBtn').innerHTML = '<i data-lucide="shuffle" class="w-5 h-5"></i> Generate Topic';
+                
+                // Re-initialize Lucide icons with fallback
+                if (typeof lucide !== 'undefined') {
+                    if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+                }
+                
+                // Play success sound
+                if (soundEnabled) {
+                    setTimeout(() => playTone(800, 0.2), 100);
+                }
+            }, 1500);
+        }
+
+        function markCompleted() {
+            sessionStats.totalSpeeches++;
+            document.getElementById('speechCount').textContent = sessionStats.totalSpeeches;
+            document.getElementById('sessionStats').classList.remove('hidden');
+        }
+
+        function resetSession() {
+            usedTopics = [];
+            currentTopic = '';
+            sessionStats = { totalSpeeches: 0 };
+            showEmptyState();
+            updateStats();
+            document.getElementById('sessionStats').classList.add('hidden');
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const button = document.getElementById('soundToggle');
+            if (soundEnabled) {
+                button.className = 'p-3 rounded-xl transition-all bg-green-500 text-white';
+                button.innerHTML = '<i data-lucide="volume-2" class="w-5 h-5"></i>';
+            } else {
+                button.className = 'p-3 rounded-xl transition-all bg-gray-200 text-gray-600';
+                button.innerHTML = '<i data-lucide="volume-x" class="w-5 h-5"></i>';
+            }
+            lucide.createIcons();
+        }
+
+        function setCategory(category) {
+            selectedCategory = category;
+            document.getElementById('categorySelect').value = category;
+            updateCategoryPills();
+            updateStats();
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize Lucide icons with fallback
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            } else {
+                console.warn('Lucide icons not loaded, using text fallbacks');
+                // Replace icons with text fallbacks
+                const iconReplacements = {
+                    'volume-2': '🔊',
+                    'volume-x': '🔇',
+                    'award': '🏆',
+                    'quote': '💬',
+                    'shuffle': '🔀',
+                    'target': '🎯',
+                    'smile': '😊',
+                    'zap': '⚡',
+                    'rotate-ccw': '↺'
+                };
+                
+                document.querySelectorAll('[data-lucide]').forEach(icon => {
+                    const iconName = icon.getAttribute('data-lucide');
+                    if (iconReplacements[iconName]) {
+                        icon.textContent = iconReplacements[iconName];
+                        icon.style.fontSize = '1rem';
+                    }
+                });
+            }
+            
+            // Initialize stats
+            updateStats();
+            
+            // Generate button
+            document.getElementById('generateBtn').addEventListener('click', generateTopic);
+            
+            // Complete button
+            document.getElementById('completeBtn').addEventListener('click', markCompleted);
+            
+            // Reset button
+            document.getElementById('resetBtn').addEventListener('click', resetSession);
+            
+            // Sound toggle
+            document.getElementById('soundToggle').addEventListener('click', toggleSound);
+            
+            // Category select
+            document.getElementById('categorySelect').addEventListener('change', function(e) {
+                setCategory(e.target.value);
+            });
+            
+            // Category pills
+            document.querySelectorAll('.category-pill').forEach(pill => {
+                pill.addEventListener('click', function() {
+                    const category = this.getAttribute('data-category');
+                    setCategory(category);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
